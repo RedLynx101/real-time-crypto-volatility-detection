@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "project": "real-time-crypto-volatility-detection",
+  "source_capture": {
+    "pairs": ["BTC-USD", "ETH-USD"],
+    "approximate_duration_hours": 12,
+    "captured_at_utc": "2025-11-14/2025-11-15",
+    "public_data_included": false
+  },
+  "metric": "pr_auc",
+  "evaluations": [
+    {
+      "id": "rotating-contiguous-blocks",
+      "description": "Contiguous 2% time blocks assigned in a repeating train/train/train/validation/test pattern.",
+      "results": {
+        "logistic_regression": {"pr_auc": 0.700166490049519, "best_f1": 0.6662376237623762, "best_threshold": 0.819829175092108},
+        "xgboost_tuned": {"pr_auc": 0.692618832088464, "best_f1": 0.649618910858279, "best_threshold": 0.8733834624290466},
+        "rolling_volatility_heuristic": {"pr_auc": 0.684611757209966, "best_f1": 0.6481694460417865, "best_threshold": 0.37815723960506537}
+      },
+      "interpretation": "Useful for within-capture comparison, but not a clean future-regime holdout."
+    },
+    {
+      "id": "chronological-later-window",
+      "description": "Earlier 60% train, next 20% validation, latest 20% test, using the richer feature set.",
+      "results": {
+        "logistic_regression": {"pr_auc": 0.19585772837347432, "best_f1": 0.3265902997806483, "best_threshold": 0.39124832513234015},
+        "xgboost_tuned": {"pr_auc": 0.10942847909258727, "best_f1": 0.1997242466023242, "best_threshold": 0.2146090567111969},
+        "rolling_volatility_heuristic": {"pr_auc": 0.23087545430751144, "best_f1": 0.32552366175329717, "best_threshold": 0.42982866015235804}
+      },
+      "interpretation": "The heuristic wins and model performance drops, showing regime sensitivity."
+    }
+  ],
+  "claims_boundary": "Research evidence from one limited capture; not production validation, financial advice, or a live trading result."
+}

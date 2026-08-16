@@ -1,0 +1,8 @@
+-r requirements-core.txt
+evidently>=0.4,<0.8
+joblib>=1.4,<2
+matplotlib>=3.9,<4
+mlflow>=2.15,<4
+reportlab>=4,<5
+scikit-learn>=1.4,<2
+xgboost>=2,<4

@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Environments and local configuration
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+config.yaml
+
+# Data, models, and generated research artifacts
+*.ndjson
+*.parquet
+*.joblib
+*.pkl
+*.db
+*.sqlite
+mlruns/
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+models/artifacts/*
+!models/artifacts/.gitkeep
+reports/evidently/*
+!reports/evidently/.gitkeep
+reports/predictions*
+work/
+
+# Editor and OS output
+.vscode/
+.idea/
+*.code-workspace
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+*.log

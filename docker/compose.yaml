@@ -1,0 +1,66 @@
+services:
+  kafka:
+    image: apache/kafka:3.7.0
+    container_name: kafka
+    environment:
+      - KAFKA_PROCESS_ROLES=controller,broker
+      - KAFKA_NODE_ID=1
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@kafka:9093
+      - KAFKA_LISTENERS=PLAINTEXT://:9092,EXTERNAL://:19092,CONTROLLER://:9093
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092,EXTERNAL://localhost:19092
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      - KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT
+      - KAFKA_AUTO_CREATE_TOPICS_ENABLE=true
+      - KAFKA_MESSAGE_MAX_BYTES=2000000
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1
+      - KAFKA_CLUSTER_ID=5L6g3nShT-eMCtK--X86sw
+    ports:
+      - "127.0.0.1:19092:19092"
+    volumes:
+      - kafka_data:/bitnami/kafka
+    networks:
+      - streaming
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.15.0
+    container_name: mlflow
+    command: >-
+      mlflow server
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --default-artifact-root /mlartifacts
+      --host 0.0.0.0
+      --port 5000
+    environment:
+      - MLFLOW_SERVER_DEFAULT_ARTIFACT_ROOT=/mlartifacts
+    volumes:
+      - mlflow_store:/mlartifacts
+      - mlflow_db:/mlflow
+    ports:
+      - "127.0.0.1:5000:5000"
+    networks:
+      - streaming
+
+  ingestor:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.ingestor
+    container_name: ws-ingestor
+    depends_on:
+      - kafka
+    volumes:
+      - ../data/raw:/app/data/raw
+    command: ["--pair", "BTC-USD", "--kafka-bootstrap", "kafka:9092"]
+    networks:
+      - streaming
+
+networks:
+  streaming:
+    driver: bridge
+
+volumes:
+  kafka_data:
+  mlflow_db:
+  mlflow_store:

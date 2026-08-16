@@ -1,0 +1,39 @@
+# Copy to config.yaml and adjust values for your environment.
+
+app:
+  log_level: INFO
+  default_pairs:
+    - BTC-USD
+    - ETH-USD
+  mirror_to_disk: true
+  mirror_dir: data/raw
+
+coinbase:
+  ws_url: wss://advanced-trade-ws.coinbase.com
+  channels:
+    - ticker
+  heartbeat_interval_sec: 20
+  reconnect_backoff_sec: 5
+
+kafka:
+  bootstrap_servers: localhost:9092
+  security_protocol: PLAINTEXT
+  raw_topic: ticks.raw
+  features_topic: ticks.features
+  client_id: ml-volatility-lab
+  group_id: ml-volatility-consumer
+
+storage:
+  raw_path: data/raw
+  processed_path: data/processed
+  features_parquet: data/processed/features.parquet
+
+mlflow:
+  tracking_uri: http://localhost:5000
+  artifacts_path: models/artifacts
+
+observability:
+  enable_prometheus: false
+  metrics_port: 9102
+
+# Secrets and sensitive values belong in .env (see README).
